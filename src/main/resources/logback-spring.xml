@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="HotelsService"/>
+
+    <!--
+        %d          — дата/время
+        %-5level    — уровень лога (выровнен по 5 символам)
+        %X{correlationId:-—} — Correlation ID из MDC (если нет — прочерк)
+        %logger{36} — имя логгера (сокращённое до 36 символов)
+        %msg        — сообщение
+        %n          — перенос строки
+    -->
+    <property name="CONSOLE_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{correlationId:-—}] [%thread] %logger{36} - %msg%n"/>
+
+    <property name="FILE_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{correlationId:-—}] [%thread] %logger{36} - %msg%n"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${CONSOLE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>logs/${appName}.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <!-- Новый файл каждый день, максимум 10 МБ на файл -->
+            <fileNamePattern>logs/${appName}-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <!-- Хранить логи 30 дней, не более 1 ГБ суммарно -->
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${FILE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- Приложение — DEBUG в dev, INFO в prod (управляется профилем) -->
+    <springProfile name="h2">
+        <logger name="org.chumachou.hotelsservice" level="DEBUG"/>
+    </springProfile>
+    <springProfile name="mysql,postgres">
+        <logger name="org.chumachou.hotelsservice" level="INFO"/>
+    </springProfile>
+
+    <!-- SQL-запросы — только в dev -->
+    <springProfile name="h2">
+        <logger name="org.hibernate.SQL" level="DEBUG"/>
+        <logger name="org.hibernate.orm.jdbc.bind" level="TRACE"/>
+    </springProfile>
+
+    <logger name="liquibase" level="INFO"/>
+
+    <logger name="org.springframework.security" level="WARN"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+
+</configuration>

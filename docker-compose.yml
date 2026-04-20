@@ -1,0 +1,94 @@
+services:
+
+  # ---- H2 (default, no external DB needed) ----
+  hotels-service-h2:
+    build: .
+    container_name: hotels-service-h2
+    ports:
+      - "8092:8092"
+    environment:
+      SPRING_PROFILES_ACTIVE: h2
+    profiles:
+      - h2
+    restart: unless-stopped
+
+  # ---- PostgreSQL profile ----
+  hotels-service-postgres:
+    build: .
+    container_name: hotels-service-postgres
+    ports:
+      - "8092:8092"
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/hotelsdb
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-password}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - postgres
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: hotels-postgres
+    environment:
+      POSTGRES_DB: hotelsdb
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d hotelsdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    profiles:
+      - postgres
+    restart: unless-stopped
+
+  # ---- MySQL profile ----
+  hotels-service-mysql:
+    build: .
+    container_name: hotels-service-mysql
+    ports:
+      - "8092:8092"
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/hotelsdb?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-root}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-password}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    profiles:
+      - mysql
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    container_name: hotels-mysql
+    environment:
+      MYSQL_DATABASE: hotelsdb
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-password}
+      MYSQL_USER: ${MYSQL_USER:-hotels}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-password}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_PASSWORD:-password}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    profiles:
+      - mysql
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  mysql_data:

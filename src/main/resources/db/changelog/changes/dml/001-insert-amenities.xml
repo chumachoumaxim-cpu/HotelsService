@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!-- Reference seed data for amenities. Runs only with context=seed (spring.liquibase.contexts=seed). -->
+    <changeSet id="dml-001-insert-amenities" author="chumachou" context="seed">
+        <insert tableName="amenity"><column name="name" value="Free parking"/></insert>
+        <insert tableName="amenity"><column name="name" value="Free WiFi"/></insert>
+        <insert tableName="amenity"><column name="name" value="Non-smoking rooms"/></insert>
+        <insert tableName="amenity"><column name="name" value="Concierge"/></insert>
+        <insert tableName="amenity"><column name="name" value="On-site restaurant"/></insert>
+        <insert tableName="amenity"><column name="name" value="Fitness center"/></insert>
+        <insert tableName="amenity"><column name="name" value="Pet-friendly rooms"/></insert>
+        <insert tableName="amenity"><column name="name" value="Room service"/></insert>
+        <insert tableName="amenity"><column name="name" value="Business center"/></insert>
+        <insert tableName="amenity"><column name="name" value="Meeting rooms"/></insert>
+        <insert tableName="amenity"><column name="name" value="Swimming pool"/></insert>
+        <insert tableName="amenity"><column name="name" value="Spa"/></insert>
+
+        <rollback>
+            <delete tableName="amenity">
+                <where>name IN ('Free parking','Free WiFi','Non-smoking rooms','Concierge',
+                    'On-site restaurant','Fitness center','Pet-friendly rooms','Room service',
+                    'Business center','Meeting rooms','Swimming pool','Spa')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

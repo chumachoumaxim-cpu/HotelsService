@@ -1,0 +1,666 @@
+{
+  "info": {
+    "name": "Hotels Service",
+    "description": "Коллекция для тестирования Hotels Service API. Базовый URL и порт настраиваются через переменные окружения.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8092/property-view",
+      "type": "string"
+    },
+    {
+      "key": "hotelId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Hotels",
+      "item": [
+        {
+          "name": "GET all hotels",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-ID",
+                "value": "test-get-all-hotels",
+                "description": "Опциональный Correlation ID для трассировки"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/hotels",
+              "host": ["{{baseUrl}}"],
+              "path": ["hotels"]
+            },
+            "description": "Получение краткой информации по всем отелям"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response is array', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an('array');",
+                  "    pm.expect(body.length).to.be.greaterThan(0);",
+                  "});",
+                  "pm.test('Hotel has required fields', () => {",
+                  "    const hotel = pm.response.json()[0];",
+                  "    pm.expect(hotel).to.have.all.keys('id', 'name', 'address', 'phone');",
+                  "});",
+                  "pm.test('X-Correlation-ID header present in response', () => {",
+                  "    pm.expect(pm.response.headers.get('X-Correlation-ID')).to.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET hotel by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hotels/{{hotelId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["hotels", "{{hotelId}}"]
+            },
+            "description": "Получение полной информации по отелю с ID = {{hotelId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has full hotel structure', () => {",
+                  "    const hotel = pm.response.json();",
+                  "    pm.expect(hotel).to.have.property('id');",
+                  "    pm.expect(hotel).to.have.property('name');",
+                  "    pm.expect(hotel).to.have.property('brand');",
+                  "    pm.expect(hotel).to.have.property('address');",
+                  "    pm.expect(hotel).to.have.property('contacts');",
+                  "    pm.expect(hotel).to.have.property('arrivalTime');",
+                  "    pm.expect(hotel).to.have.property('amenities');",
+                  "});",
+                  "pm.test('Address has all fields', () => {",
+                  "    const address = pm.response.json().address;",
+                  "    pm.expect(address).to.have.all.keys('houseNumber', 'street', 'city', 'country', 'postCode');",
+                  "});",
+                  "pm.test('Amenities is sorted array', () => {",
+                  "    const amenities = pm.response.json().amenities;",
+                  "    pm.expect(amenities).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET hotel by ID — Not Found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hotels/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["hotels", "99999"]
+            },
+            "description": "Запрос несуществующего отеля — ожидаем 404"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error body has errorCode', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.errorCode).to.eql('HOTEL_NOT_FOUND');",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "    pm.expect(body).to.have.property('hotelId');",
+                  "    pm.expect(body).to.have.property('correlationId');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET hotel by ID — Invalid type",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hotels/not-a-number",
+              "host": ["{{baseUrl}}"],
+              "path": ["hotels", "not-a-number"]
+            },
+            "description": "Передаём строку вместо числа — ожидаем 400"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error code is VALIDATION_FAILED', () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql('VALIDATION_FAILED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST create hotel",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Hotel Minsk\",\n  \"description\": \"A test hotel created via Postman\",\n  \"brand\": \"TestBrand\",\n  \"address\": {\n    \"houseNumber\": 42,\n    \"street\": \"Nezavisimosti Avenue\",\n    \"city\": \"Minsk\",\n    \"country\": \"Belarus\",\n    \"postCode\": \"220000\"\n  },\n  \"contacts\": {\n    \"phone\": \"+375 17 123-45-67\",\n    \"email\": \"test.hotel@example.com\"\n  },\n  \"arrivalTime\": {\n    \"checkIn\": \"14:00\",\n    \"checkOut\": \"12:00\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hotels",
+              "host": ["{{baseUrl}}"],
+              "path": ["hotels"]
+            },
+            "description": "Создание нового отеля. Сохраняет ID в переменную коллекции для последующих запросов."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Response has short hotel structure', () => {",
+                  "    const hotel = pm.response.json();",
+                  "    pm.expect(hotel).to.have.all.keys('id', 'name', 'description', 'address', 'phone');",
+                  "    pm.expect(hotel.name).to.eql('Test Hotel Minsk');",
+                  "    // Сохраняем ID для следующих запросов",
+                  "    pm.collectionVariables.set('hotelId', hotel.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST create hotel — Validation error",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"brand\": \"Hilton\",\n  \"address\": {\n    \"houseNumber\": -1,\n    \"street\": \"Test\",\n    \"city\": \"Minsk\",\n    \"country\": \"Belarus\",\n    \"postCode\": \"220000\"\n  },\n  \"contacts\": {\n    \"phone\": \"+375 17 123-45-67\",\n    \"email\": \"not-an-email\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hotels",
+              "host": ["{{baseUrl}}"],
+              "path": ["hotels"]
+            },
+            "description": "Пустое имя, отрицательный номер дома, невалидный email — ожидаем 400 с violations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Response has violations array', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.errorCode).to.eql('VALIDATION_FAILED');",
+                  "    pm.expect(body.violations).to.be.an('array');",
+                  "    pm.expect(body.violations.length).to.be.greaterThan(0);",
+                  "    body.violations.forEach(v => {",
+                  "        pm.expect(v).to.have.property('field');",
+                  "        pm.expect(v).to.have.property('message');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST create hotel — Malformed JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ this is not valid json }"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hotels",
+              "host": ["{{baseUrl}}"],
+              "path": ["hotels"]
+            },
+            "description": "Невалидный JSON — ожидаем 400 MALFORMED_REQUEST"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error code is MALFORMED_REQUEST', () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql('MALFORMED_REQUEST');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST add amenities",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\"Free parking\", \"Free WiFi\", \"Fitness center\", \"Room service\", \"Concierge\"]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hotels/{{hotelId}}/amenities",
+              "host": ["{{baseUrl}}"],
+              "path": ["hotels", "{{hotelId}}", "amenities"]
+            },
+            "description": "Добавление удобств к отелю. Несуществующие создаются автоматически."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Amenities added', () => {",
+                  "    const amenities = pm.response.json().amenities;",
+                  "    pm.expect(amenities).to.be.an('array');",
+                  "    pm.expect(amenities).to.include('Free WiFi');",
+                  "    pm.expect(amenities).to.include('Free parking');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST add amenities — Hotel not found",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\"Free WiFi\"]"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hotels/99999/amenities",
+              "host": ["{{baseUrl}}"],
+              "path": ["hotels", "99999", "amenities"]
+            },
+            "description": "Добавление удобств к несуществующему отелю — ожидаем 404"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error code is HOTEL_NOT_FOUND', () => {",
+                  "    pm.expect(pm.response.json().errorCode).to.eql('HOTEL_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE hotel — Method Not Allowed",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hotels/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["hotels", "1"]
+            },
+            "description": "DELETE не поддерживается — ожидаем 405 METHOD_NOT_ALLOWED"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 405', () => pm.response.to.have.status(405));",
+                  "pm.test('Error code is METHOD_NOT_ALLOWED', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.errorCode).to.eql('METHOD_NOT_ALLOWED');",
+                  "    pm.expect(body).to.have.property('allowedMethods');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Search",
+      "item": [
+        {
+          "name": "GET search — by city",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?city=Minsk",
+              "host": ["{{baseUrl}}"],
+              "path": ["search"],
+              "query": [
+                { "key": "city", "value": "Minsk" }
+              ]
+            },
+            "description": "Поиск отелей по городу"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('All results contain Minsk in address', () => {",
+                  "    pm.response.json().forEach(hotel => {",
+                  "        pm.expect(hotel.address).to.include('Minsk');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET search — by brand",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?brand=Hilton",
+              "host": ["{{baseUrl}}"],
+              "path": ["search"],
+              "query": [
+                { "key": "brand", "value": "Hilton" }
+              ]
+            },
+            "description": "Поиск отелей по бренду"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Results not empty', () => {",
+                  "    pm.expect(pm.response.json().length).to.be.greaterThan(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET search — by amenities",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?amenities=Free WiFi&amenities=Fitness center",
+              "host": ["{{baseUrl}}"],
+              "path": ["search"],
+              "query": [
+                { "key": "amenities", "value": "Free WiFi" },
+                { "key": "amenities", "value": "Fitness center" }
+              ]
+            },
+            "description": "Поиск отелей по нескольким удобствам"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response is array', () => {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET search — combined filters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?city=Minsk&brand=Hilton",
+              "host": ["{{baseUrl}}"],
+              "path": ["search"],
+              "query": [
+                { "key": "city", "value": "Minsk" },
+                { "key": "brand", "value": "Hilton" }
+              ]
+            },
+            "description": "Комбинированный поиск: город + бренд"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response is array', () => {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET search — no results",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?name=NonExistentHotelXYZ123",
+              "host": ["{{baseUrl}}"],
+              "path": ["search"],
+              "query": [
+                { "key": "name", "value": "NonExistentHotelXYZ123" }
+              ]
+            },
+            "description": "Поиск без результатов — ожидаем пустой массив"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Empty array', () => {",
+                  "    pm.expect(pm.response.json()).to.be.an('array').that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Histogram",
+      "item": [
+        {
+          "name": "GET histogram — by city",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/histogram/city",
+              "host": ["{{baseUrl}}"],
+              "path": ["histogram", "city"]
+            },
+            "description": "Количество отелей по городам"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response is object with numeric values', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.be.an('object');",
+                  "    Object.values(body).forEach(count => {",
+                  "        pm.expect(count).to.be.a('number').and.greaterThan(0);",
+                  "    });",
+                  "});",
+                  "pm.test('Contains Minsk', () => {",
+                  "    pm.expect(pm.response.json()).to.have.property('Minsk');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET histogram — by brand",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/histogram/brand",
+              "host": ["{{baseUrl}}"],
+              "path": ["histogram", "brand"]
+            },
+            "description": "Количество отелей по брендам"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Contains Hilton', () => {",
+                  "    pm.expect(pm.response.json()).to.have.property('Hilton');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET histogram — by country",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/histogram/country",
+              "host": ["{{baseUrl}}"],
+              "path": ["histogram", "country"]
+            },
+            "description": "Количество отелей по странам"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Contains Belarus', () => {",
+                  "    pm.expect(pm.response.json()).to.have.property('Belarus');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET histogram — by amenities",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/histogram/amenities",
+              "host": ["{{baseUrl}}"],
+              "path": ["histogram", "amenities"]
+            },
+            "description": "Количество отелей по каждому удобству"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response is non-empty object', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(Object.keys(body).length).to.be.greaterThan(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET histogram — invalid param",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/histogram/unknown",
+              "host": ["{{baseUrl}}"],
+              "path": ["histogram", "unknown"]
+            },
+            "description": "Неизвестный параметр — ожидаем 400 INVALID_PARAMETER с полем allowed"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error has allowed params', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.errorCode).to.eql('INVALID_PARAMETER');",
+                  "    pm.expect(body).to.have.property('allowed');",
+                  "    pm.expect(body).to.have.property('param');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

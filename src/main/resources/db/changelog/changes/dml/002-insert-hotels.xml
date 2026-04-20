@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="dml-002-insert-hotels" author="chumachou" context="seed">
+        <insert tableName="hotel">
+            <column name="id" value="1"/>
+            <column name="name" value="DoubleTree by Hilton Minsk"/>
+            <column name="description" value="The DoubleTree by Hilton Hotel Minsk offers 193 luxurious rooms in the Belorussian capital and stunning views of Minsk city from the hotel's 20th floor ..."/>
+            <column name="brand" value="Hilton"/>
+            <column name="house_number" value="9"/>
+            <column name="street" value="Pobediteley Avenue"/>
+            <column name="city" value="Minsk"/>
+            <column name="country" value="Belarus"/>
+            <column name="post_code" value="220004"/>
+            <column name="phone" value="+375 17 309-80-00"/>
+            <column name="email" value="doubletreeminsk.info@hilton.com"/>
+            <column name="check_in" value="14:00"/>
+            <column name="check_out" value="12:00"/>
+        </insert>
+        <insert tableName="hotel">
+            <column name="id" value="2"/>
+            <column name="name" value="Marriott Minsk"/>
+            <column name="description" value="Marriott Minsk is a luxury hotel located in the heart of Minsk."/>
+            <column name="brand" value="Marriott"/>
+            <column name="house_number" value="12"/>
+            <column name="street" value="Kirova Street"/>
+            <column name="city" value="Minsk"/>
+            <column name="country" value="Belarus"/>
+            <column name="post_code" value="220030"/>
+            <column name="phone" value="+375 17 268-90-00"/>
+            <column name="email" value="minsk.marriott@marriott.com"/>
+            <column name="check_in" value="15:00"/>
+            <column name="check_out" value="12:00"/>
+        </insert>
+        <insert tableName="hotel">
+            <column name="id" value="3"/>
+            <column name="name" value="Hilton Moscow Leningradskaya"/>
+            <column name="description" value="A historic hotel in Moscow offering premium services."/>
+            <column name="brand" value="Hilton"/>
+            <column name="house_number" value="21"/>
+            <column name="street" value="Kalanchevskaya Street"/>
+            <column name="city" value="Moscow"/>
+            <column name="country" value="Russia"/>
+            <column name="post_code" value="107078"/>
+            <column name="phone" value="+7 495 627-55-50"/>
+            <column name="email" value="moscow.hilton@hilton.com"/>
+            <column name="check_in" value="14:00"/>
+            <column name="check_out" value="12:00"/>
+        </insert>
+        <insert tableName="hotel">
+            <column name="id" value="4"/>
+            <column name="name" value="Marriott Moscow Grand"/>
+            <column name="description" value="Marriott Grand Hotel Moscow is located in the city center."/>
+            <column name="brand" value="Marriott"/>
+            <column name="house_number" value="26"/>
+            <column name="street" value="Tverskaya Street"/>
+            <column name="city" value="Moscow"/>
+            <column name="country" value="Russia"/>
+            <column name="post_code" value="125009"/>
+            <column name="phone" value="+7 495 937-00-00"/>
+            <column name="email" value="moscow.grand@marriott.com"/>
+            <column name="check_in" value="15:00"/>
+            <column name="check_out" value="11:00"/>
+        </insert>
+        <insert tableName="hotel">
+            <column name="id" value="5"/>
+            <column name="name" value="Mogilev Hotel"/>
+            <column name="description" value="A comfortable hotel in Mogilev city center."/>
+            <column name="brand" value="Local"/>
+            <column name="house_number" value="5"/>
+            <column name="street" value="Pervomayskaya Street"/>
+            <column name="city" value="Mogilev"/>
+            <column name="country" value="Belarus"/>
+            <column name="post_code" value="212030"/>
+            <column name="phone" value="+375 222 22-33-44"/>
+            <column name="email" value="info@mogilevhotel.by"/>
+            <column name="check_in" value="14:00"/>
+            <column name="check_out" value="12:00"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="hotel"><where>id IN (1,2,3,4,5)</where></delete>
+        </rollback>
+    </changeSet>
+
+    <!-- Reset auto-increment after explicit ID inserts. Each DBMS has its own syntax, handled via dbms attribute. -->
+    <changeSet id="dml-002-reset-seq-hotel-h2" author="chumachou" context="seed" dbms="h2">
+        <sql>ALTER TABLE hotel ALTER COLUMN id RESTART WITH 100</sql>
+        <rollback/>
+    </changeSet>
+
+    <changeSet id="dml-002-reset-seq-amenity-h2" author="chumachou" context="seed" dbms="h2">
+        <sql>ALTER TABLE amenity ALTER COLUMN id RESTART WITH 100</sql>
+        <rollback/>
+    </changeSet>
+
+    <changeSet id="dml-002-reset-seq-hotel-mysql" author="chumachou" context="seed" dbms="mysql">
+        <sql>ALTER TABLE hotel AUTO_INCREMENT = 100</sql>
+        <rollback/>
+    </changeSet>
+
+    <changeSet id="dml-002-reset-seq-amenity-mysql" author="chumachou" context="seed" dbms="mysql">
+        <sql>ALTER TABLE amenity AUTO_INCREMENT = 100</sql>
+        <rollback/>
+    </changeSet>
+
+    <changeSet id="dml-002-reset-seq-hotel-postgresql" author="chumachou" context="seed" dbms="postgresql">
+        <sql>SELECT setval(pg_get_serial_sequence('hotel', 'id'), 100)</sql>
+        <rollback/>
+    </changeSet>
+
+    <changeSet id="dml-002-reset-seq-amenity-postgresql" author="chumachou" context="seed" dbms="postgresql">
+        <sql>SELECT setval(pg_get_serial_sequence('amenity', 'id'), 100)</sql>
+        <rollback/>
+    </changeSet>
+
+</databaseChangeLog>

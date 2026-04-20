@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="dml-003-insert-hotel-amenities" author="chumachou" context="seed">
+
+        <!-- Hotel 1: DoubleTree by Hilton Minsk -->
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="1"/><column name="amenity_id" value="1"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="1"/><column name="amenity_id" value="2"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="1"/><column name="amenity_id" value="3"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="1"/><column name="amenity_id" value="4"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="1"/><column name="amenity_id" value="5"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="1"/><column name="amenity_id" value="6"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="1"/><column name="amenity_id" value="7"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="1"/><column name="amenity_id" value="8"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="1"/><column name="amenity_id" value="9"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="1"/><column name="amenity_id" value="10"/></insert>
+
+        <!-- Hotel 2: Marriott Minsk -->
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="2"/><column name="amenity_id" value="2"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="2"/><column name="amenity_id" value="4"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="2"/><column name="amenity_id" value="5"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="2"/><column name="amenity_id" value="6"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="2"/><column name="amenity_id" value="11"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="2"/><column name="amenity_id" value="12"/></insert>
+
+        <!-- Hotel 3: Hilton Moscow Leningradskaya -->
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="3"/><column name="amenity_id" value="1"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="3"/><column name="amenity_id" value="2"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="3"/><column name="amenity_id" value="3"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="3"/><column name="amenity_id" value="8"/></insert>
+
+        <!-- Hotel 4: Marriott Moscow Grand -->
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="4"/><column name="amenity_id" value="2"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="4"/><column name="amenity_id" value="5"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="4"/><column name="amenity_id" value="9"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="4"/><column name="amenity_id" value="10"/></insert>
+
+        <!-- Hotel 5: Mogilev Hotel -->
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="5"/><column name="amenity_id" value="1"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="5"/><column name="amenity_id" value="2"/></insert>
+        <insert tableName="hotel_amenity"><column name="hotel_id" value="5"/><column name="amenity_id" value="3"/></insert>
+
+        <rollback>
+            <delete tableName="hotel_amenity">
+                <where>hotel_id IN (1,2,3,4,5)</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

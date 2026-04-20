@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!-- DDL: schema structure -->
+    <include file="classpath:db/changelog/changes/ddl/001-create-hotel.xml"/>
+    <include file="classpath:db/changelog/changes/ddl/002-create-amenity.xml"/>
+    <include file="classpath:db/changelog/changes/ddl/003-create-hotel-amenity.xml"/>
+    <include file="classpath:db/changelog/changes/ddl/004-add-indexes.xml"/>
+
+    <!-- DML: seed / reference data (context=seed) -->
+    <include file="classpath:db/changelog/changes/dml/001-insert-amenities.xml"/>
+    <include file="classpath:db/changelog/changes/dml/002-insert-hotels.xml"/>
+    <include file="classpath:db/changelog/changes/dml/003-insert-hotel-amenities.xml"/>
+
+</databaseChangeLog>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="ddl-003-create-hotel-amenity" author="chumachou">
+        <createTable tableName="hotel_amenity" remarks="Many-to-many join table between hotel and amenity">
+
+            <column name="hotel_id" type="BIGINT" remarks="FK to hotel">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="amenity_id" type="BIGINT" remarks="FK to amenity">
+                <constraints nullable="false"/>
+            </column>
+
+        </createTable>
+
+        <addPrimaryKey
+                tableName="hotel_amenity"
+                columnNames="hotel_id, amenity_id"
+                constraintName="pk_hotel_amenity"/>
+
+        <addForeignKeyConstraint
+                baseTableName="hotel_amenity" baseColumnNames="hotel_id"
+                referencedTableName="hotel" referencedColumnNames="id"
+                constraintName="fk_hotel_amenity_hotel"
+                onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint
+                baseTableName="hotel_amenity" baseColumnNames="amenity_id"
+                referencedTableName="amenity" referencedColumnNames="id"
+                constraintName="fk_hotel_amenity_amenity"
+                onDelete="CASCADE"/>
+
+        <rollback>
+            <dropTable tableName="hotel_amenity"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!--
+        Indexes to support the search and histogram queries.
+        Each index corresponds to a filter/grouping field used in HotelSpecification
+        and HistogramStrategy implementations.
+    -->
+
+    <changeSet id="ddl-004-idx-hotel-brand" author="chumachou">
+        <createIndex tableName="hotel" indexName="idx_hotel_brand">
+            <column name="brand"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="hotel" indexName="idx_hotel_brand"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="ddl-004-idx-hotel-city" author="chumachou">
+        <createIndex tableName="hotel" indexName="idx_hotel_city">
+            <column name="city"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="hotel" indexName="idx_hotel_city"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="ddl-004-idx-hotel-country" author="chumachou">
+        <createIndex tableName="hotel" indexName="idx_hotel_country">
+            <column name="country"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="hotel" indexName="idx_hotel_country"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="ddl-004-idx-hotel-name" author="chumachou">
+        <createIndex tableName="hotel" indexName="idx_hotel_name">
+            <column name="name"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="hotel" indexName="idx_hotel_name"/>
+        </rollback>
+    </changeSet>
+
+    <!-- Supports JOIN in hasAmenities specification -->
+    <changeSet id="ddl-004-idx-hotel-amenity-amenity-id" author="chumachou">
+        <createIndex tableName="hotel_amenity" indexName="idx_hotel_amenity_amenity_id">
+            <column name="amenity_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="hotel_amenity" indexName="idx_hotel_amenity_amenity_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
